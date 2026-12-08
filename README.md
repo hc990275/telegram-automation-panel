@@ -1,2 +1,45 @@
-# telegram-automation-panel
-Telegram multi-account automation and sign-in management panel
+# Telegram Automation Panel
+
+GitHub：<https://github.com/hc990275/telegram-automation-panel>
+
+一个基于 Python、Telethon 和 aiohttp 的多账号 Telegram 自动化与管理面板。支持自定义签到任务、群组/机器人任务、任务调度、通知、可选 AI 按钮识别及 Web 管理界面。
+
+> 这是从一个现有应用整理出来的独立公开代码包。`1.0.0` 是本仓库的发行起点，不代表任何既有容器的线上版本或部署状态。公开仓库不包含真实账号、Telegram 会话、群组/用户配置、运行数据或 API 凭据。新安装默认不配置目标群，须由部署者自行设置。
+
+## 技术栈与文件
+
+- Python 3.10+
+- Telethon 1.44、aiohttp 3.14
+- 单进程 asyncio 应用；`app.py` 启动 HTTP 管理面板和 Telegram 客户端
+- `web_admin.html`：管理界面
+- 其余 Python 模块：任务策略、调度、群组互动、消息分析、AI/钱包辅助和安全存储
+
+运行所需业务模块均保留在仓库根目录。测试、生产数据、个人部署历史和非运行维护工具没有纳入此发布包。
+
+## 快速部署
+
+1. 安装 Python 3.10 或更新版本。
+2. 安装依赖：`python3 -m pip install -r requirements.txt`。
+3. 将 `.env.example` 复制为 `.env`，在目标主机本地填入必需 Telegram API 信息、账号授权信息、通知 Bot Token 和初始 Web 管理员凭据。不要把真实值提交到 GitHub。
+4. 在 Web 面板配置要使用的账号、群组、机器人和任务；默认群组/转发目标为空或关闭。
+5. 启动：`python3 app.py`。容器或进程管理器可将此设为启动命令，并按平台约定注入 `PORT`。
+
+应用会在运行目录创建 `data/`、`sessions/` 和日志文件。它们可能含用户配置、个人数据或可认证会话，必须保留在本机/受限存储，不能上传到仓库。Telegram session 文件等同于账号访问凭据。
+
+管理面板含认证信息；生产环境须通过 HTTPS 反向代理或可信平台 TLS 发布，并限制管理端口访问。请先在专用 Telegram 账号和测试群验证配置，再启用会发送消息的任务。
+
+## 配置
+
+主要环境变量见 `.env.example`。`SUPER_ADMIN_ID` 用于管理员身份校验；`ABC1_REVIEW_ADMIN_ID` 可选，默认通知目标与管理员相同。`ABC1_AI_API_KEY` 仅在启用对应 AI 服务时需要。AI 服务地址、模型及其他高级选项通过管理界面配置。
+
+凭据建议放在目标主机的受限环境变量文件（文件权限 `0600`）、平台 Secret 或密钥管理器中。`.env` 已被 `.gitignore` 排除；不要把 `.env`、`data/`、`sessions/`、日志或任何备份归档上传。
+
+## 安全与公开内容
+
+- 群组、机器人、通知与分析目标的仓库初始值已清空或关闭；必须自行配置。
+- `.env.example` 只有不可用占位符。公开发布不包含私有任务列表、账号清单、用户消息、Telegram session 或测试夹具。
+- 本仓库目前**未附加开源许可证**。GitHub 上的 Public 可见性不等于授予复制、修改或再发布许可。
+
+## 验证边界
+
+本仓库不随发布包含测试脚本。发布准备期间，从维护工作区的测试套件复制到临时目录运行了 509 项离线回归并全部通过（测试文件未加入仓库）；Python 导入/语法检查及管理页面浏览器回归亦通过。没有在真实 Telegram 账号或群组中执行操作，因此这些测试不构成生产验收；实际部署前仍须在目标环境完成启动、鉴权、网络与 Telegram 权限检查。
